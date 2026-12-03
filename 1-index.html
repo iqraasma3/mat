@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مات — شطرنج</title>
+<meta name="description" content="مات: شطرنج عربي يعمل على الجوال. لعب ضد الكمبيوتر بمستويات، لاعبان على جهاز واحد، لوحة تحليل مع مدرّب يعرض أفضل ثلاث نقلات، وألغاز مات.">
+<meta name="theme-color" content="#0b1113">
+<meta name="color-scheme" content="dark">
+<meta property="og:title" content="مات — شطرنج">
+<meta property="og:description" content="شطرنج عربي: العب ضد الكمبيوتر، مع صديق، أو حلّل مع المدرّب.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1113'/%3E%3Ccircle cx='32' cy='24' r='9' fill='%23e3b463'/%3E%3Cpath d='M22 34h20c0 7 3 10 4 14H18c1-4 4-7 4-14z' fill='%23e3b463'/%3E%3Crect x='16' y='49' width='32' height='5' rx='2.5' fill='%23e3b463'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="./" aria-label="مات">
+    <span class="mark" aria-hidden="true">
+      <svg viewBox="0 0 48 48">
+        <defs>
+          <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#f3d094"/><stop offset="1" stop-color="#c08d31"/>
+          </linearGradient>
+        </defs>
+        <path d="M14 3h20l11 11v20L34 45H14L3 34V14z" fill="url(#brandGrad)"/>
+        <g fill="#0e1618">
+          <circle cx="24" cy="17" r="5"/>
+          <path d="M18 23.4h12c0 4 2 6.2 2.6 9.1H15.4c.6-2.9 2.6-5.1 2.6-9.1z"/>
+          <rect x="14.6" y="33.2" width="18.8" height="3.6" rx="1.7"/>
+        </g>
+      </svg>
+    </span>
+    <span class="brand-txt">
+      <b id="brand-name">مات</b>
+      <i id="brand-tag">شطرنج</i>
+    </span>
+  </a>
+
+  <nav class="tabs" id="tabs" aria-label="أقسام الموقع">
+    <button class="tab on" data-view="play" type="button">لعب</button>
+    <button class="tab" data-view="local" type="button">لاعبان</button>
+    <button class="tab" data-view="analysis" type="button">تحليل</button>
+    <button class="tab" data-view="puzzles" type="button">ألغاز</button>
+  </nav>
+
+  <span class="pill" id="engine-pill">المحرك…</span>
+</header>
+
+<main>
+
+  <!-- ============ لعب ضد الكمبيوتر ============ -->
+  <section class="view on" id="view-play" data-view="play">
+    <div class="stage">
+      <div class="boardcol">
+        <div class="boardwrap">
+          <div class="board" id="board-play"></div>
+        </div>
+        <div class="statusline">
+          <span class="status turn" id="status-play">الدور للأبيض</span>
+          <button class="icon-btn" id="btn-flip-play" type="button" title="اقلب اللوحة" aria-label="اقلب اللوحة">⇅</button>
+        </div>
+        <div class="actions">
+          <button class="btn primary" id="btn-new-play" type="button">لعبة جديدة</button>
+          <button class="btn" id="btn-undo-play" type="button">تراجع</button>
+          <button class="btn ghost" id="btn-resign-play" type="button">استسلام</button>
+        </div>
+      </div>
+
+      <aside class="panel">
+        <div class="card">
+          <div class="card-h"><span>المستوى</span><span class="muted" id="level-name">سهل</span></div>
+          <div class="chips" id="levels"></div>
+          <div class="card-h mt"><span>ألعب بـ</span></div>
+          <div class="chips" id="sides">
+            <button class="chip on" data-side="w" type="button">الأبيض</button>
+            <button class="chip" data-side="b" type="button">الأسود</button>
+          </div>
+        </div>
+
+        <div class="card coach-card">
+          <div class="card-h">
+            <span>المدرّب</span>
+            <button class="switch on" id="coach-toggle" type="button" aria-pressed="true" aria-label="تشغيل المدرّب"></button>
+          </div>
+          <div class="coach" id="coach-play">
+            <div class="coach-empty">يحلّل الوضعية…</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><span>النقلات</span></div>
+          <ol class="moves" id="moves-play"></ol>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ لاعبان على جهاز واحد ============ -->
+  <section class="view" id="view-local" data-view="local">
+    <div class="stage">
+      <div class="boardcol">
+        <div class="boardwrap">
+          <div class="board" id="board-local"></div>
+        </div>
+        <div class="statusline">
+          <span class="status turn" id="status-local">الدور للأبيض</span>
+          <button class="icon-btn" id="btn-flip-local" type="button" title="اقلب اللوحة" aria-label="اقلب اللوحة">⇅</button>
+        </div>
+        <div class="actions">
+          <button class="btn primary" id="btn-new-local" type="button">لعبة جديدة</button>
+          <button class="btn" id="btn-undo-local" type="button">تراجع</button>
+        </div>
+      </div>
+      <aside class="panel">
+        <div class="card">
+          <div class="card-h"><span>لاعبان</span></div>
+          <p class="note">جهاز واحد، دور بعد دور. مرّر الجهاز لصديقك بعد كل نقلة.</p>
+        </div>
+        <div class="card">
+          <div class="card-h"><span>النقلات</span></div>
+          <ol class="moves" id="moves-local"></ol>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ لوحة التحليل ============ -->
+  <section class="view" id="view-analysis" data-view="analysis">
+    <div class="stage">
+      <div class="boardcol">
+        <div class="evalrow">
+          <div class="evalcol">
+            <div class="evalbar"><div class="evalfill" id="evalfill-analysis"></div></div>
+            <span class="evalnum" id="evalnum-analysis">0.0</span>
+          </div>
+          <div class="boardwrap">
+            <div class="board" id="board-analysis"></div>
+          </div>
+        </div>
+        <div class="statusline">
+          <span class="status turn" id="status-analysis">الوضعية الابتدائية</span>
+          <button class="icon-btn" id="btn-flip-analysis" type="button" title="اقلب اللوحة" aria-label="اقلب اللوحة">⇅</button>
+        </div>
+        <div class="actions">
+          <button class="btn" id="btn-undo-analysis" type="button">تراجع</button>
+          <button class="btn" id="btn-reset-analysis" type="button">إعادة</button>
+        </div>
+        <div class="fenrow">
+          <input class="input" id="fen-input" placeholder="الصق FEN لعرض وضعية" spellcheck="false" dir="ltr" autocomplete="off">
+          <button class="btn" id="btn-load-fen" type="button">تحميل</button>
+        </div>
+      </div>
+
+      <aside class="panel">
+        <div class="card coach-card">
+          <div class="card-h"><span>المدرّب</span><span class="muted" id="coach-depth">—</span></div>
+          <div class="coach" id="coach-analysis">
+            <div class="coach-empty">يحلّل…</div>
+          </div>
+          <div class="coach-sum" id="coach-sum"></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><span>النقلات</span></div>
+          <ol class="moves" id="moves-analysis"></ol>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ الألغاز ============ -->
+  <section class="view" id="view-puzzles" data-view="puzzles">
+    <div class="stage">
+      <div class="boardcol">
+        <div class="boardwrap">
+          <div class="board" id="board-puzzles"></div>
+        </div>
+        <div class="statusline">
+          <span class="status turn" id="status-puzzles">دور الأبيض</span>
+          <button class="icon-btn" id="btn-flip-puzzles" type="button" title="اقلب اللوحة" aria-label="اقلب اللوحة">⇅</button>
+        </div>
+        <div class="actions">
+          <button class="btn primary" id="btn-next-puzzle" type="button">اللغز التالي</button>
+          <button class="btn" id="btn-retry-puzzle" type="button">إعادة</button>
+          <button class="btn ghost" id="btn-hint-puzzle" type="button">تلميح</button>
+        </div>
+      </div>
+      <aside class="panel">
+        <div class="card">
+          <div class="card-h"><span id="puzzle-title">اللغز 1</span><span class="muted" id="puzzle-theme"></span></div>
+          <p class="puzzle-msg" id="puzzle-msg">أوجد المات.</p>
+          <div class="puzzle-bar"><span id="puzzle-count">حللت 0 من 0</span></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><span>تقدّمك</span></div>
+          <div class="dots" id="puzzle-dots"></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <span><b id="foot-name">مات</b> — شطرنج عربي يعمل على جهازك.</span>
+  <span class="muted">المحرك ستوكفيش، يعمل محليًا بدون إنترنت بعد التحميل.</span>
+</footer>
+
+<div class="promo" id="promo" hidden>
+  <div class="promo-box" id="promo-box" role="dialog" aria-label="اختر قطعة الترقية"></div>
+</div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
