@@ -1,0 +1,18 @@
+name: rename
+on: push
+permissions:
+  contents: write
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: rename
+        run: |
+          git config user.name iqraasma3
+          git config user.email iqraasma3@users.noreply.github.com
+          for f in 1-index.html 2-style.css 3-app.js 4-board.js 5-coach.js 6-config.js 7-engine.js 8-pieces.js 9-puzzles.js 10-chess.js 11-stockfish.js 12-stockfish.wasm 13-README.md; do
+            if [ -f "$f" ]; then git mv "$f" "${f#*-}"; fi
+          done
+          git commit -m "Rename files to proper names" || exit 0
+          git push
